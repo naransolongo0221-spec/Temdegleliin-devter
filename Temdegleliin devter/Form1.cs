@@ -64,7 +64,7 @@ namespace Temdegleliin_devter
                 item.Click += (s, e) => GetCurrentRichTextBox()?.Paste();
             else if (text is "select all" or "бүгдийг сонгох")
                 item.Click += (s, e) => GetCurrentRichTextBox()?.SelectAll();
-            else if (text is "about" or "тухай")
+            else if (text is "about" or "тухай" or "миний мэдээлэл")
                 item.Click += (s, e) => ShowAboutDialog();
 
             foreach (ToolStripMenuItem subItem in item.DropDownItems.OfType<ToolStripMenuItem>())
@@ -142,7 +142,7 @@ namespace Temdegleliin_devter
                 Panel linePanel = new Panel
                 {
                     Dock = DockStyle.Left,
-                    Width = 42,
+                    Width = 46,
                     BackColor = Color.FromArgb(236, 245, 236),
                     Tag = "LineNumberPanel"
                 };
@@ -169,24 +169,26 @@ namespace Temdegleliin_devter
         {
             g.Clear(panel.BackColor);
 
+            if (rtb.ClientSize.Height <= 0) return;
+
             int firstCharIndex = rtb.GetCharIndexFromPosition(new Point(0, 0));
-            int firstLine = rtb.GetLineFromCharIndex(firstCharIndex);
+            int firstLine = Math.Max(0, rtb.GetLineFromCharIndex(firstCharIndex));
 
             int lastCharIndex = rtb.GetCharIndexFromPosition(new Point(0, rtb.ClientSize.Height));
-            int lastLine = rtb.GetLineFromCharIndex(lastCharIndex);
+            int lastLine = Math.Max(firstLine, rtb.GetLineFromCharIndex(lastCharIndex));
             int totalLines = Math.Max(rtb.Lines.Length, 1);
 
             using Font font = new Font(rtb.Font.FontFamily, rtb.Font.Size, FontStyle.Regular);
             using Brush textBrush = new SolidBrush(Color.FromArgb(80, 90, 80));
 
-            for (int i = firstLine; i <= Math.Min(lastLine + 1, totalLines); i++)
+            int maxLineToDraw = Math.Min(lastLine + 1, totalLines);
+            for (int i = firstLine; i < maxLineToDraw; i++)
             {
-                Point pos = rtb.GetPositionFromCharIndex(rtb.GetFirstCharIndexFromLine(Math.Min(i, totalLines - 1)));
+                int charIdx = rtb.GetFirstCharIndexFromLine(i);
+                if (charIdx < 0) continue;
+
+                Point pos = rtb.GetPositionFromCharIndex(charIdx);
                 int y = pos.Y;
-                if (i >= totalLines)
-                {
-                    y += rtb.Font.Height;
-                }
 
                 if (y >= -rtb.Font.Height && y <= panel.Height)
                 {
@@ -308,17 +310,20 @@ namespace Temdegleliin_devter
 
         private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            AboutForm about = new AboutForm();
-            about.ShowDialog(this);
+            ShowAboutDialog();
         }
 
-        private void toolStripStatusLabel2_Click(object sender, EventArgs e)
+        private void toolStripStatusLabel2_Click(object? sender, EventArgs e)
         {
         }
 
-        private void toolStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        private void toolStrip1_ItemClicked(object? sender, ToolStripItemClickedEventArgs e)
         {
+        }
 
+        private void toolStripLabel1_Click(object? sender, EventArgs e)
+        {
+            ShowAboutDialog();
         }
     }
 }
